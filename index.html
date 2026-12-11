@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Joke Generator</title>
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 36rem; margin: 4rem auto; padding: 0 1rem; color: #222; }
+  #joke { white-space: pre-line; min-height: 6rem; }
+  #punchline { color: #555; margin-top: .75rem; }
+  button { font: inherit; padding: .5rem 1.25rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Random Joke Generator</h1>
+<div id="joke" aria-live="polite"></div>
+<button id="next">New joke</button>
+<script>
+const joke = document.getElementById('joke');
+const btn = document.getElementById('next');
+
+async function load() {
+  btn.disabled = true;
+  joke.textContent = 'Loading…';
+  try {
+    const res = await fetch('https://v2.jokeapi.dev/joke/Any?safe-mode');
+    const j = await res.json();
+    if (j.error) throw new Error(j.message);
+    joke.textContent = '';
+    joke.append(j.joke ?? j.setup);
+    if (j.delivery) {
+      const p = document.createElement('div');
+      p.id = 'punchline';
+      p.textContent = j.delivery;
+      joke.append(p);
+    }
+  } catch (e) {
+    joke.textContent = 'Could not fetch a joke. Try again.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+btn.addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
